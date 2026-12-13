@@ -31,9 +31,9 @@ Video adapters cover selected Qwen Token Plan, Google Gemini, OpenRouter and Vol
 
 Image generation, video generation, transcription and speech synthesis require mainland China Alibaba Cloud Token Plan. Frame-based generation sends a JPEG and prompt to Qwen Image. Position-based cropping does not segment objects.
 
-## Large videos in 0.5.1
+## Large videos in 0.5.2
 
-Inline budgets are 7 MiB by default, 14 MiB for native Gemini and 44 MiB for native Ark. Only local compression requires FFmpeg. Send “检查 FFmpeg” to check for libx264 and AAC or “安装 FFmpeg” to prepare it early. The plugin checks OMNIBRIDGE_FFMPEG, the plugin folder, PATH and its cache. If needed, it asks before downloading [imageio-ffmpeg 0.8.2](https://pypi.org/project/imageio-ffmpeg/0.8.2/) from PyPI, verifies both SHA-256 hashes and stores FFmpeg under ~/.cache/dsh-omnibridge/ffmpeg. No Python, admin rights or PATH changes required. Cancel to stop compression.
+Inline budgets are 7 MiB by default, 14 MiB for native Gemini and 44 MiB for native Ark. Only local compression requires FFmpeg. Send “检查 FFmpeg” to check for libx264 and AAC or “安装 FFmpeg” to prepare it early. Send “选择本地 FFmpeg” or click that option to select a trusted executable (Windows, macOS or Linux with Zenity). After testing the executable, the plugin stores its path in ~/.cache/dsh-omnibridge/ffmpeg/local.json. Downloads stop after 5 seconds without response headers, 10 seconds without data, or 5 minutes overall. The plugin checks the saved path, OMNIBRIDGE_FFMPEG, the plugin folder, PATH and its cache. If needed, it asks before downloading [imageio-ffmpeg 0.8.2](https://pypi.org/project/imageio-ffmpeg/0.8.2/) from PyPI, verifies both SHA-256 hashes and stores FFmpeg under ~/.cache/dsh-omnibridge/ffmpeg. No Python, admin rights or PATH changes required. Cancel to stop compression.
 
 Downloads are configured for Windows x64/ARM64/x86 and macOS/Linux x64/ARM64. FFmpeg is not bundled. For incompatible systems or blocked downloads, install [FFmpeg](https://ffmpeg.org/download.html) manually, set OMNIBRIDGE_FFMPEG to its absolute path and restart Harness.
 
