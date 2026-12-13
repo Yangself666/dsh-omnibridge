@@ -1,0 +1,29 @@
+name: Publish OmniBridge v0.5.2
+on:
+  push:
+    branches: [release-assets/v0.5.2]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'Yangself666/dsh-omnibridge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: Yangself666/dsh-omnibridge
+    steps:
+      - name: Verify ZIP and publish v0.5.2
+        run: |
+          set -euo pipefail
+          file=dsh-omnibridge-0.5.2.zip
+          hash=65b71d0463d1c5e2bfead96805d5385f6cd4af9f8f30ff861a3c380ef7d41c87
+          gh api "repos/$GH_REPO/git/blobs/2a4b3a02de3169d13e0b4f279bca718d3c49729c" --jq .content | base64 -d > "$file"
+          echo "$hash  $file" | sha256sum -c -
+          gh release create v0.5.2 "$file" --target 2aa91e822c645951338d6ba053661bd791dee53b --title 'OmniBridge v0.5.2' --notes '下载下方的 dsh-omnibridge-0.5.2.zip，解压后在 DeepSeek Harness 中添加包含 package.json 的目录。
+
+          - 新增「选择本地 FFmpeg」按钮，验证通过后自动保存路径。也可在会话中发送「选择本地 FFmpeg」更换程序。
+          - 下载服务器 5 秒内无响应、连续 10 秒无数据或总耗时达到 5 分钟时停止并清理临时文件。
+          - ZIP 不包含 FFmpeg。仅本地压缩需要转码器。'
+          gh release download v0.5.2 -p "$file" -D verify
+          echo "$hash  verify/$file" | sha256sum -c -
