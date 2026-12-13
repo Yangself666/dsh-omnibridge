@@ -1,32 +1,72 @@
 # OmniBridge · 万象桥
 
-[English](README.en.md) · [下载源码](https://github.com/Yangself666/dsh-omnibridge/archive/refs/heads/main.zip) · [MIT 许可](LICENSE)
+在 **DeepSeek Harness** 里分析 MP4、连续追问画面细节，或用视频中的角色做参考图。聊天模型和视频模型可以分别选择。
 
-在 **DeepSeek Harness** 里用自然语言追问 MP4 的画面，再把视频中的角色或场景作为参考图交给生图模型。你可以保留原来的聊天模型，为视频单独选择服务商。
+**[下载 v0.5.2 安装包（ZIP）](https://github.com/Yangself666/dsh-omnibridge/releases/download/v0.5.2/dsh-omnibridge-0.5.2.zip)**　·　[始终查看最新 Release](https://github.com/Yangself666/dsh-omnibridge/releases/latest)　·　[English](README.en.md)　·　[MIT 许可](LICENSE)
 
-> **试用示例**  
-> ① 用 @ 选择一段本地 MP4，问「画面左侧是什么动物？」  
-> ② 接着问「第 3 秒它做了什么？」  
-> ③ 「用左侧的小狗做一张一寸风格的头像，保留围巾，背景换成浅蓝色。」
+[安装插件](#安装插件) · [配置模型](#配置模型) · [第一次视频问答](#第一次视频问答) · [设置 FFmpeg](#设置-ffmpeg) · [常见问题](#常见问题) · [升级插件](#升级插件)
 
-前两步使用视频理解模型。第三步在 Windows 本地选帧、裁切，再把 JPEG 和提示词交给千问图像编辑模型。只做视频问答时无需配置百炼。
+## 安装插件
 
-## 快速安装
+以下步骤以 Windows 桌面版 DeepSeek Harness 0.3.0-rc.1 为例。安装插件无需编译或运行 npm 命令。先用一段很短的 MP4 试用即可，只有本地视频压缩需要 FFmpeg。
 
-1. 下载 [main 分支 ZIP](https://github.com/Yangself666/dsh-omnibridge/archive/refs/heads/main.zip)，解压到固定目录。也可克隆仓库。
-2. 在 DeepSeek Harness 插件管理器中添加本地插件包，选择包含 `package.json` 和 `cordis.patch.yml` 的目录，启用 OmniBridge。若客户端支持 Git 仓库来源，可使用下方地址。旧版 `video-vision` 请先停用，避免工具名重复。
-3. 在 **设置 → 模型** 中启用提供商，配置自己的 API Key。在标准模式下选择支持工具调用的聊天模型。
-4. 新建会话，单独发送 `视频模型列表`。若主模型未调用工具，可明确要求它调用 `video_vision`。工具没有出现时，检查插件是否启用并完全退出后重新启动。
+1. **下载并解压。** 点击上方 ZIP 链接，或在[最新版发布页](https://github.com/Yangself666/dsh-omnibridge/releases/latest)的 **Assets** 中选择 `dsh-omnibridge-版本号.zip`。右键选择「全部解压」，将解压后的插件文件夹放到固定位置，例如 `D:\Plugins\dsh-omnibridge`。
+2. **找到插件目录。** 打开文件夹，直到同时看到 `package.json` 和 `cordis.patch.yml`。如果解压后多了一层同名文件夹，请继续进入内层。
+3. **添加并启用。** 在 Harness 左侧打开「插件」，通过本地插件包入口选择上一步的目录，启用 **OmniBridge · 多模型视频与媒体工具**。如果装过旧版 `video-vision`，请先停用旧版，避免工具重名。
+4. **保留该目录。** 本地加载的插件需要这些文件。若插件没有出现，完全退出 Harness 后重新打开，再检查插件是否启用。
 
-~~~text
-https://github.com/Yangself666/dsh-omnibridge.git
-~~~
+```text
+D:\Plugins\dsh-omnibridge\      ← 选择这一层
+├── package.json
+├── cordis.patch.yml
+├── index.mjs
+├── transport.mjs
+├── ffmpeg.mjs
+├── ffmpeg-builds.mjs
+└── locale\
+```
 
-开发和本地验证环境为 Windows 桌面版 DeepSeek Harness 0.3.0-rc.1。插件无需编译，没有第三方运行时依赖。参考帧功能需要 Windows PowerShell、WPF 和可用的视频解码器。
+## 配置模型
 
-## 选择视频模型
+1. 在 **设置 → 模型** 中启用提供商，在对应提供商的凭据设置中保存自己的 API Key。请勿把密钥发到聊天窗口。
+2. 若使用**阿里云百炼 Token Plan 个人版（中国站）**，选择对应的 `qwen-token-plan-individual-cn` 提供商，保存个人版密钥。只用其他服务做视频问答时，无需配置百炼。参考帧生图、文生图、视频生成、配音和转写需要中国站百炼 Token Plan。
+3. 返回聊天窗口，使用**标准模式**，选择支持工具调用的聊天模型。新建会话，单独发送 `视频模型列表`。看到提供商和模型名称后，单独发送 `选择视频模型`，在弹出的列表中选择一个支持视频输入的模型。
+4. 如果想让插件自动跟随当前聊天模型，可以跳过手动选择。已经选过的用户可发送 `跟随当前模型` 恢复自动选择。手动绑定只在当前会话的插件内存中生效。
 
-插件优先跟随 Harness 当前的聊天模型。无法识别其视频能力时，从已配置的候选里选择。手动绑定优先于自动选择，在当前会话的插件内存中生效。
+## 第一次视频问答
+
+先选一个小于 7 MiB、超过 3 秒的本地 MP4。下面以一段画面左侧有小狗的视频为例，每一步单独发送，等上一轮返回后再继续。
+
+| 步骤 | 在聊天窗口操作 | 预期结果 |
+| --- | --- | --- |
+| 1. 引用视频 | 输入 `@` 选择 MP4，再输入「画面左侧是什么动物？」 | 核对文件和接收视频的服务商，确认后返回模型名称与回答 |
+| 2. 追问细节 | 在同一会话发送「第 3 秒它做了什么？」 | 沿用这段视频，无需再选文件，可能再次产生模型费用 |
+| 3. 用画面生图（可选） | 发送「用视频第 3 秒左侧的小狗做一张头像，保留围巾，背景换成浅蓝色。」 | 核对时间、裁切区域、提示词和模型后提交，收到图片链接后及时保存 |
+
+第三步需要本地 MP4、Windows PowerShell、WPF 和可用的视频解码器。插件会截取并发送 JPEG 参考帧。若只需要视频问答，完成前两步即可。
+
+如果 `@` 附件没有被识别，可以把下面的路径替换为自己的文件，保留英文双引号。
+
+```text
+视频 "D:\素材\演示.mp4" 请按时间顺序总结画面
+```
+
+## 设置 FFmpeg
+
+**小视频直传和 Windows 参考帧提取均可跳过这一步。** 选择本地压缩时，如果插件没有找到可用程序，会提示选择本地文件或在线安装。
+
+| 当前情况 | 操作 |
+| --- | --- |
+| 已经有 FFmpeg | 单独发送 `检查 FFmpeg`。如果返回版本、来源及 libx264 和 AAC 可用，就可以直接使用 |
+| 已下载 EXE 或网络受限 | 如果拿到的是压缩包，先完整解压。发送 `选择本地 FFmpeg` 或点击同名按钮，选择可信的 `ffmpeg.exe`，通常位于 `bin` 目录。选择程序本身，不要选择 ZIP、文件夹或 `ffprobe.exe` |
+| 尚未下载 | 发送 `安装 FFmpeg`，核对来源和大小，确认下载。插件校验后会自动安装，无需配置 PATH |
+| 想更换程序 | 再次发送 `选择本地 FFmpeg`。检测通过后保存新路径。取消或检测失败会保留原设置 |
+
+设置后再次发送 `检查 FFmpeg` 验证。插件保存的是路径，请保留选中的程序及其依赖文件。在线下载超时时可以从 [FFmpeg 下载页](https://ffmpeg.org/download.html) 获取适合自己系统的版本，在可联网的设备上下载后复制到本机。
+
+## 指令与兼容服务
+
+请把表中的指令单独发一条消息。模型无法自动识别时，先在 Harness 配好服务地址和密钥，再发送 `配置视频模型`，按提供商文档选择模型及协议。
 
 | 单独发送 | 作用 |
 | --- | --- |
@@ -68,7 +108,7 @@ https://github.com/Yangself666/dsh-omnibridge.git
 | 配音 欢迎观看本期演示 | MP3 音频 |
 | 转写 "D:\素材\录音.wav" | 5 分钟以内、最大 7 MiB 的本地音频转写，也支持 HTTPS 直链 |
 
-## 大视频处理 · v0.5.2
+## 大视频处理
 
 插件按接口选择保守的原片直传预算，以下数值不代表厂商的额度承诺。HTTPS 直链由服务商自行获取，不经过本地转码。
 
@@ -80,9 +120,8 @@ https://github.com/Yangself666/dsh-omnibridge.git
 
 **无需预装 FFmpeg。** 仅在选择本地压缩时需要。插件会依次检查已保存的本地路径、环境变量 OMNIBRIDGE_FFMPEG 指定的绝对路径、插件目录、PATH 和用户缓存，验证程序能运行并支持 libx264 和 AAC。仅提取参考帧时仍使用 Windows WPF。
 
-- 已有程序时，单独发送「选择本地 FFmpeg」即可选择或更换可信的 ffmpeg.exe。缺少转码器时也可点击同名按钮。插件会执行检测，通过后将路径保存在用户目录的 .cache/dsh-omnibridge/ffmpeg/local.json。取消或检测失败会保留原设置。Windows 使用系统文件选择器，macOS 使用 osascript，Linux 需要 Zenity。
+- 本地选择的路径保存在用户目录下的 `.cache/dsh-omnibridge/ffmpeg/local.json`。Windows 使用系统文件选择器，macOS 使用 osascript，Linux 需要 Zenity。
 - 在线安装等待服务器响应最多 5 秒，下载连续 10 秒无数据或总耗时达到 5 分钟时停止，清理临时文件，不自动重试。
-- 单独发送「检查 FFmpeg」可查看版本和来源，不会下载。发送「安装 FFmpeg」可提前准备。
 - 找不到可用版本时，确认后才从 PyPI 下载 [imageio-ffmpeg 0.8.2](https://pypi.org/project/imageio-ffmpeg/0.8.2/) 对应平台的包。插件校验下载包和程序的 SHA-256，将程序保存在用户目录下的 .cache/dsh-omnibridge/ffmpeg。无需 Python、管理员权限或修改 PATH，安装后即可使用。取消会停止本次压缩。
 - 提供 Windows x64、ARM64、x86 以及 macOS 和 Linux x64、ARM64 的下载配置。安装包不含 FFmpeg。若平台不兼容或无法访问 files.pythonhosted.org，可手动安装 [FFmpeg](https://ffmpeg.org/download.html)，设置 OMNIBRIDGE_FFMPEG 后重启 Harness。
 
@@ -100,7 +139,26 @@ https://github.com/Yangself666/dsh-omnibridge.git
 - 密钥从 Harness 或对应环境变量读取。配置 OpenRouter 后，插件会查询其公开模型目录并缓存约 10 分钟。此查询不带视频或密钥。
 - 调用可能扣费。失败不会自动改投其他提供商。超时请先核对用量。重启会清空内存中的模型绑定和任务号。仍在上下文中的本地视频引用可重新读取。
 
+## 常见问题
+
+| 遇到的问题 | 处理方法 |
+| --- | --- |
+| 聊天模型只解释命令，没有调用插件 | 确认处于标准模式且聊天模型支持工具调用。新建会话，要求「请调用 video_vision 列出视频模型」。媒体生成使用 `token_plan_media` |
+| 视频模型列表返回 `[]` | 检查提供商是否启用、模型是否在 Harness 的模型列表中。兼容网关可发送 `配置视频模型` 手动指定协议。手动选择不会让纯文本模型获得视频能力 |
+| 反复提示设置 Key | 检查所选提供商和密钥是否对应，尤其注意个人版与其他套餐。保存后新建会话，再发送 `视频模型列表` 并用小视频验证 |
+| 提示输入视频路径 | 在同一条消息中写入带双引号的完整 MP4 路径和问题，确认文件仍在原位置，且 Harness 有读取权限 |
+| FFmpeg 安装超时 | 直接发送 `选择本地 FFmpeg`。如果没有弹窗，可将环境变量 `OMNIBRIDGE_FFMPEG` 设为可信程序的绝对路径，重启后发送 `检查 FFmpeg` |
+| 能看视频，无法用视频里的角色生图 | 确认已配置中国站百炼 Token Plan，并在 Windows 上引用本地 MP4。在同一会话明确指定「用视频第 3 秒的画面作为参考图」，核对提交前的选帧信息 |
+
+## 升级插件
+
+1. 从[最新 Release](https://github.com/Yangself666/dsh-omnibridge/releases/latest) 下载新 ZIP，解压到新目录。先保留旧目录，尤其是手动放入的 FFmpeg 程序。
+2. 在插件管理器中停用旧版，将本地插件来源切换到新目录。如果客户端不支持修改来源，移除旧的本地插件注册后重新添加新目录。同一时间只启用一个版本。
+3. 完全退出并重新启动 Harness，新建会话，发送 `视频模型列表` 和 `检查 FFmpeg` 两条消息。若原程序已移动，重新选择其路径。
+
 ## 开发与反馈
+
+开发者可[下载 main 分支源码](https://github.com/Yangself666/dsh-omnibridge/archive/refs/heads/main.zip)或克隆 `https://github.com/Yangself666/dsh-omnibridge.git`。
 
 在 Node.js 22 或更新版本运行 `node --test`。测试使用模拟接口和临时生成的测试数据，无需真实密钥。提交 [Issue](https://github.com/Yangself666/dsh-omnibridge/issues) 时请提供 Harness 版本、提供商、模型、协议和脱敏后的错误信息，不要上传凭据或完整会话。
 
