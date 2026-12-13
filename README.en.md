@@ -6,7 +6,7 @@ Ask follow-up questions about an MP4 without changing your chat model. On Window
 
 ## Install
 
-1. Download a release source ZIP and extract it to a permanent directory, or clone this repository.
+1. Download the [source ZIP](https://github.com/Yangself666/dsh-omnibridge/archive/refs/heads/main.zip) and extract it to a permanent directory, or clone this repository.
 2. In the Harness plugin manager, add the local package directory containing `package.json` and `cordis.patch.yml`. Enable OmniBridge. Disable any older `video-vision` installation first to prevent duplicate tool names.
 3. Configure your provider and API key in Harness. Choose a tool-capable chat model in standard mode and start a new conversation.
 
@@ -31,8 +31,14 @@ Video adapters cover selected Qwen Token Plan, Google Gemini, OpenRouter and Vol
 
 Image generation, video generation, transcription and speech synthesis require mainland China Alibaba Cloud Token Plan. Frame-based generation sends a JPEG and prompt to Qwen Image. Position-based cropping does not segment objects.
 
+## Large videos in 0.5.0
+
+Inline budgets are 7 MiB by default, 14 MiB for native Gemini and 44 MiB for native Ark. Install [FFmpeg](https://ffmpeg.org/download.html) with libx264 and AAC beside the plugin, on PATH, or set OMNIBRIDGE_FFMPEG to its absolute path. Restart Harness. FFmpeg is not bundled. Oversized videos can be transcoded locally to 12 fps and split into timestamped parts. Each part costs a separate model call, including on follow-ups. Review the count before continuing. The original is unchanged.
+
+Native Gemini and Ark can optionally upload the original via Files API (Ark up to 512 MB). Uploaded references may be reused for one hour. Clearing local state does not delete cloud files. For optional private OSS staging, see the Chinese guide. Cloud upload tests use mocks.
+
 ## Data and costs
 
-Use this host plugin only in a trusted local environment. It reads files and contacts external providers. The local input limit is 7 MiB. Each follow-up resends the MP4 or its HTTPS URL plus up to six previous exchanges. The main model sees the chat and tool replies. Configuring OpenRouter enables unauthenticated lookups of its public model directory. Provider charges may apply. Do not put secrets in messages or issue reports.
+Use this host plugin only in a trusted local environment. It reads files and contacts external providers. Local MP4 files may be up to 2 GB (2,000,000,000 bytes). Audio transcription still has a 7 MiB local limit. Follow-ups can resend media plus up to six previous exchanges. The main model sees the chat and tool replies. Configuring OpenRouter enables unauthenticated lookups of its public model directory. Provider charges may apply. Do not put secrets in messages or issue reports.
 
 Run `node --test` with Node.js 22 or newer for offline tests. This is an independent community project.

@@ -12,3 +12,7 @@ node_modules/
 .DS_Store
 .dsh/
 .credentials.yaml
+
+ffmpeg
+ffmpeg.exe
+*.whl

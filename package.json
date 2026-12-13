@@ -1,6 +1,6 @@
 {
   "name": "dsh-omnibridge",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Native MP4 Q&A, video reference frames and media tools for DeepSeek Harness",
   "license": "MIT",
   "author": "Yangself666",
@@ -13,6 +13,7 @@
   },
   "files": [
     "index.mjs",
+    "transport.mjs",
     "locale",
     "cordis.patch.yml",
     "README.md",

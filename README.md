@@ -1,6 +1,6 @@
 # OmniBridge · 万象桥
 
-[English](README.en.md) · [下载版本](https://github.com/Yangself666/dsh-omnibridge/releases) · [MIT 许可](LICENSE)
+[English](README.en.md) · [下载源码](https://github.com/Yangself666/dsh-omnibridge/archive/refs/heads/main.zip) · [MIT 许可](LICENSE)
 
 在 **DeepSeek Harness** 里用自然语言追问 MP4 的画面，再把视频中的角色或场景作为参考图交给生图模型。你可以保留原来的聊天模型，为视频单独选择服务商。
 
@@ -13,7 +13,7 @@
 
 ## 快速安装
 
-1. 从 [Releases](https://github.com/Yangself666/dsh-omnibridge/releases) 下载对应版本的 **Source code (zip)**，解压到固定目录。也可克隆仓库。
+1. 下载 [main 分支 ZIP](https://github.com/Yangself666/dsh-omnibridge/archive/refs/heads/main.zip)，解压到固定目录。也可克隆仓库。
 2. 在 DeepSeek Harness 插件管理器中添加本地插件包，选择包含 `package.json` 和 `cordis.patch.yml` 的目录，启用 OmniBridge。若客户端支持 Git 仓库来源，可使用下方地址。旧版 `video-vision` 请先停用，避免工具名重复。
 3. 在 **设置 → 模型** 中启用提供商，配置自己的 API Key。在标准模式下选择支持工具调用的聊天模型。
 4. 新建会话，单独发送 `视频模型列表`。若主模型未调用工具，可明确要求它调用 `video_vision`。工具没有出现时，检查插件是否启用并完全退出后重新启动。
@@ -57,7 +57,7 @@ https://github.com/Yangself666/dsh-omnibridge.git
 用视频第 3 秒左边的角色做一张头像，保留头盔和围巾。
 ~~~
 
-- 本地 MP4 上限 **7 MiB**。问答使用原生视频输入，模型是否理解音轨取决于服务商。追问会重发视频或链接，最多携带最近 6 轮插件问答。时间戳仅供参考。
+- 本地 MP4 原片上限 **2 GB（20 亿字节）**。上限指本地文件，模型仍有自己的时长、请求体和上下文限制。追问可能重发视频，最多附带 6 轮插件问答。
 - 参考图生图需要本地 MP4。默认比较约 22%、50%、78% 三处画面的清晰度，可指定秒数和左侧、中间、右侧或全画面。裁切仅依据位置，不能精确抠图。请在确认框核对文件、时间、区域和提示词。
 - 其他媒体工具使用中国站百炼 Token Plan，通过 `token_plan_media` 调用。生成文件以临时链接返回，请及时保存。
 
@@ -67,6 +67,24 @@ https://github.com/Yangself666/dsh-omnibridge.git
 | 生视频 海浪拍打礁石 | 5 秒 720P 视频任务，发送「视频进度」查询 |
 | 配音 欢迎观看本期演示 | MP3 音频 |
 | 转写 "D:\素材\录音.wav" | 5 分钟以内、最大 7 MiB 的本地音频转写，也支持 HTTPS 直链 |
+
+## 大视频处理 · v0.5.0
+
+插件按接口选择保守的原片直传预算，以下数值不代表厂商的额度承诺。HTTPS 直链由服务商自行获取，不经过本地转码。
+
+| 服务 | 原片直接编码 | 超过预算 |
+| --- | --- | --- |
+| 中国站百炼、OpenRouter、通用兼容网关 | 7 MiB | 本地压缩或分段 |
+| Google Gemini 官方 Interactions | 14 MiB | 可选 Files API 上传原片或本地压缩 |
+| 火山方舟北京官方端点 | 44 MiB | 512 MB 内可选 Files API，超过后本地压缩。上传后通过 Responses 引用文件 |
+
+**安装转码器。** 大视频本地压缩需要支持 libx264 与 AAC 的 [FFmpeg](https://ffmpeg.org/download.html)。将可执行文件放到插件目录、系统 PATH，或将环境变量 OMNIBRIDGE_FFMPEG 指向可信程序的绝对路径，随后重启。源码包不含 FFmpeg。仅提取参考帧时仍使用 Windows WPF，跳过 Base64 视频编码。
+
+**画质和费用。** 原文件保持不变。转码输出 12 fps 的 H.264 MP4，保留第一条可用音轨并转为单声道 AAC。百炼约每 120 秒一段，长视频均分，片段按顺序提交并返回原片时间范围。多段分析前会说明请求次数，可取消。细小文字和快速动作可能丢失。追问会重新调用模型，内存缓存仅减少重复转码。中途失败时前面已提交的片段可能计费。
+
+**可选云端文件。** 选择上传原片后，Gemini 或方舟会按其政策保存文件。插件在相同服务、模型、密钥和会话下最多复用文件引用 1 小时。清除或重启只清理本地引用，云端文件请到服务商管理。第三方上传流程目前使用模拟接口验证。
+
+**可选阿里云 OSS。** 仅在使用百炼支持的 Qwen3.6–3.8 视频型号时提供。需自行配置 [ossutil 2.x](https://help.aliyun.com/zh/oss/developer-reference/upload-objects-6/) 和私有存储桶，设置 OMNIBRIDGE_OSSUTIL 为程序绝对路径、OMNIBRIDGE_OSS_BUCKET 为桶名。只有明确选择临时上传才会发送原片，使用 30 分钟签名链接，结束时尝试删除本次随机创建的对象。建议为 omnibridge/ 前缀设置过期规则。网络中断、权限或版本控制可能导致文件留存，存储和流量可能计费。此选项未进行真实云端联调。
 
 ## 隐私与费用
 
