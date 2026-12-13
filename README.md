@@ -68,7 +68,7 @@ https://github.com/Yangself666/dsh-omnibridge.git
 | 配音 欢迎观看本期演示 | MP3 音频 |
 | 转写 "D:\素材\录音.wav" | 5 分钟以内、最大 7 MiB 的本地音频转写，也支持 HTTPS 直链 |
 
-## 大视频处理 · v0.5.0
+## 大视频处理 · v0.5.1
 
 插件按接口选择保守的原片直传预算，以下数值不代表厂商的额度承诺。HTTPS 直链由服务商自行获取，不经过本地转码。
 
@@ -78,7 +78,11 @@ https://github.com/Yangself666/dsh-omnibridge.git
 | Google Gemini 官方 Interactions | 14 MiB | 可选 Files API 上传原片或本地压缩 |
 | 火山方舟北京官方端点 | 44 MiB | 512 MB 内可选 Files API，超过后本地压缩。上传后通过 Responses 引用文件 |
 
-**安装转码器。** 大视频本地压缩需要支持 libx264 与 AAC 的 [FFmpeg](https://ffmpeg.org/download.html)。将可执行文件放到插件目录、系统 PATH，或将环境变量 OMNIBRIDGE_FFMPEG 指向可信程序的绝对路径，随后重启。源码包不含 FFmpeg。仅提取参考帧时仍使用 Windows WPF，跳过 Base64 视频编码。
+**无需预装 FFmpeg。** 仅在选择本地压缩时需要。插件会依次检查环境变量 OMNIBRIDGE_FFMPEG 指定的绝对路径、插件目录、PATH 和用户缓存，验证程序能运行并支持 libx264 和 AAC。仅提取参考帧时仍使用 Windows WPF。
+
+- 单独发送「检查 FFmpeg」可查看版本和来源，不会下载。发送「安装 FFmpeg」可提前准备。
+- 找不到可用版本时，确认后才从 PyPI 下载 [imageio-ffmpeg 0.8.2](https://pypi.org/project/imageio-ffmpeg/0.8.2/) 对应平台的包。插件校验下载包和程序的 SHA-256，将程序保存在用户目录下的 .cache/dsh-omnibridge/ffmpeg。无需 Python、管理员权限或修改 PATH，安装后即可使用。取消会停止本次压缩。
+- 提供 Windows x64、ARM64、x86 以及 macOS 和 Linux x64、ARM64 的下载配置。安装包不含 FFmpeg。若平台不兼容或无法访问 files.pythonhosted.org，可手动安装 [FFmpeg](https://ffmpeg.org/download.html)，设置 OMNIBRIDGE_FFMPEG 后重启 Harness。
 
 **画质和费用。** 原文件保持不变。转码输出 12 fps 的 H.264 MP4，保留第一条可用音轨并转为单声道 AAC。百炼约每 120 秒一段，长视频均分，片段按顺序提交并返回原片时间范围。多段分析前会说明请求次数，可取消。细小文字和快速动作可能丢失。追问会重新调用模型，内存缓存仅减少重复转码。中途失败时前面已提交的片段可能计费。
 

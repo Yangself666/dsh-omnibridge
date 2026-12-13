@@ -1,11 +1,11 @@
-import {open, realpath, stat, mkdtemp, unlink, rmdir, access} from 'node:fs/promises'
+import {open, realpath, stat, mkdtemp, unlink, rmdir} from 'node:fs/promises'
 import {openAsBlob} from 'node:fs'
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
 import {createHash,randomUUID} from 'node:crypto'
 import {tmpdir} from 'node:os'
 import path from 'node:path'
-import {fileURLToPath} from 'node:url'
+import {ensureFFmpeg} from './ffmpeg.mjs'
 import {setTimeout as delay} from 'node:timers/promises'
 
 const execute=promisify(execFile)
@@ -63,17 +63,6 @@ async function inline(source,budget){
   }finally{await h.close()}
 }
 
-async function binary(){
-  const name=process.platform==='win32'?'ffmpeg.exe':'ffmpeg'
-  const configured=process.env.OMNIBRIDGE_FFMPEG
-  const beside=fileURLToPath(new URL('./'+name,import.meta.url))
-  const dirs=(process.env.PATH||'').split(path.delimiter).filter(d=>path.isAbsolute(d)&&path.resolve(d)!==process.cwd())
-  for(const p of [configured,beside,...dirs.map(d=>path.join(d,name))]){
-    if(!p||!path.isAbsolute(p))continue
-    try{await access(p);if((await stat(p)).isFile())return p}catch{}
-  }
-  throw Error('本地压缩需要 FFmpeg。请将它放在插件目录或设置 OMNIBRIDGE_FFMPEG 绝对路径，亦可使用 HTTPS 视频直链。')
-}
 const inputArgs=['-nostdin','-hide_banner','-protocol_whitelist','file','-f','mov']
 async function lengthOf(bin,file,signal){
   let info
@@ -220,7 +209,9 @@ export function transport(){
         return send(ref,'')
       }
     }
-    const bin=await binary()
+    const ffmpeg=await ensureFFmpeg({choose,signal})
+    if(!ffmpeg)return null
+    const bin=ffmpeg.file
     const seconds=await lengthOf(bin,source.file,signal)
     const parts=split(seconds,budget)
     if(parts.length>1&&!await choose('视频约 '+Math.ceil(seconds)+' 秒，将本地压缩为 '+parts.length+' 段并按顺序发送。每段调用一次模型，可能增加费用。',['继续']))return null

@@ -31,9 +31,13 @@ Video adapters cover selected Qwen Token Plan, Google Gemini, OpenRouter and Vol
 
 Image generation, video generation, transcription and speech synthesis require mainland China Alibaba Cloud Token Plan. Frame-based generation sends a JPEG and prompt to Qwen Image. Position-based cropping does not segment objects.
 
-## Large videos in 0.5.0
+## Large videos in 0.5.1
 
-Inline budgets are 7 MiB by default, 14 MiB for native Gemini and 44 MiB for native Ark. Install [FFmpeg](https://ffmpeg.org/download.html) with libx264 and AAC beside the plugin, on PATH, or set OMNIBRIDGE_FFMPEG to its absolute path. Restart Harness. FFmpeg is not bundled. Oversized videos can be transcoded locally to 12 fps and split into timestamped parts. Each part costs a separate model call, including on follow-ups. Review the count before continuing. The original is unchanged.
+Inline budgets are 7 MiB by default, 14 MiB for native Gemini and 44 MiB for native Ark. Only local compression requires FFmpeg. Send “检查 FFmpeg” to check for libx264 and AAC or “安装 FFmpeg” to prepare it early. The plugin checks OMNIBRIDGE_FFMPEG, the plugin folder, PATH and its cache. If needed, it asks before downloading [imageio-ffmpeg 0.8.2](https://pypi.org/project/imageio-ffmpeg/0.8.2/) from PyPI, verifies both SHA-256 hashes and stores FFmpeg under ~/.cache/dsh-omnibridge/ffmpeg. No Python, admin rights or PATH changes required. Cancel to stop compression.
+
+Downloads are configured for Windows x64/ARM64/x86 and macOS/Linux x64/ARM64. FFmpeg is not bundled. For incompatible systems or blocked downloads, install [FFmpeg](https://ffmpeg.org/download.html) manually, set OMNIBRIDGE_FFMPEG to its absolute path and restart Harness.
+
+Oversized videos can be transcoded locally to 12 fps and split into timestamped parts. Each part costs a separate model call, including on follow-ups. Review the count before continuing. The original is unchanged.
 
 Native Gemini and Ark can optionally upload the original via Files API (Ark up to 512 MB). Uploaded references may be reused for one hour. Clearing local state does not delete cloud files. For optional private OSS staging, see the Chinese guide. Cloud upload tests use mocks.
 
