@@ -1,0 +1,41 @@
+{
+  "name": "dsh-omnibridge",
+  "version": "0.4.0",
+  "description": "Native MP4 Q&A, video reference frames and media tools for DeepSeek Harness",
+  "license": "MIT",
+  "author": "Yangself666",
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.mjs",
+    "locale",
+    "cordis.patch.yml",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yangself666/dsh-omnibridge.git"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "multimodal",
+    "video-understanding",
+    "qwen",
+    "gemini"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

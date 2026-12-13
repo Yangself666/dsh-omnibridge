@@ -1,0 +1,14 @@
+node_modules/
+.env*
+*.log
+*.bak
+*.zip
+*.mp4
+*.mov
+*.mp3
+*.wav
+*.jpg
+*.png
+.DS_Store
+.dsh/
+.credentials.yaml
